@@ -99,7 +99,7 @@ resource "azurerm_container_app" "backend" {
 
       env {
         name = "LMEE_RABBITMQ_HOST"
-        value = "rabbitmq.internal.${azurerm_container_app_environment.example.default_domain}"
+        value = "rabbitmq.${azurerm_container_app_environment.example.default_domain}"
       }
 
       env {
@@ -300,7 +300,7 @@ resource "azurerm_container_app" "rabbitmq" {
   ingress {
     target_port = 61613
     exposed_port = 61613
-    external_enabled = false
+    external_enabled = true
     transport = "tcp"
 
     traffic_weight {
