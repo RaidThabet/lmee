@@ -26,7 +26,7 @@ resource "azurerm_container_app" "backend" {
   revision_mode                = "Single"
   workload_profile_name        = "Consumption"
 
-  depends_on = [azurerm_role_assignment.acr_pull]
+  depends_on = [azurerm_role_assignment.acr_pull, azurerm_container_app.rabbitmq]
 
   identity {
     type = "UserAssigned"
@@ -46,12 +46,14 @@ resource "azurerm_container_app" "backend" {
     value = var.lmee_db_password
   }
 
+  secret {
+    name = "rabbitmq-password"
+    value = var.rabbitmq_password
+  }
+
   template {
-    # Scale to zero when idle. The first request after a quiet period pays a
-    # cold start, which is acceptable for a demo deployment.
     min_replicas = 0
-    # Capped at 1 so a traffic spike cannot multiply the compute bill.
-    max_replicas = 1
+    max_replicas = 2
 
     container {
       name  = "lmee-backend"
@@ -93,6 +95,26 @@ resource "azurerm_container_app" "backend" {
       env {
         name  = "KEYCLOAK_ISSUER_URI"
         value = "${local.keycloak_url}/realms/${var.keycloak_realm}"
+      }
+
+      env {
+        name = "LMEE_RABBITMQ_HOST"
+        value = "rabbitmq.internal.${azurerm_container_app_environment.example.default_domain}"
+      }
+
+      env {
+        name = "LMEE_RABBITMQ_STOMP_PORT"
+        value = "61613"
+
+      }
+      env {
+        name = "LMEE_RABBITMQ_USER"
+        value = var.rabbitmq_username
+      }
+
+      env {
+        name = "LMEE_RABBITMQ_PASSWORD"
+        secret_name = "rabbitmq-password"
       }
     }
   }
@@ -226,4 +248,65 @@ resource "azurerm_container_app" "keycloak" {
       latest_revision = true
     }
   }
+}
+
+resource "azurerm_container_app" "rabbitmq" {
+  name = "rabbitmq"
+  container_app_environment_id = azurerm_container_app_environment.example.id
+  resource_group_name = azurerm_resource_group.rg.name
+  revision_mode = "Single"
+  workload_profile_name = "Consumption"
+
+  secret {
+    name = "rabbitmq-password"
+    value = var.rabbitmq_password
+  }
+
+  template {
+    min_replicas = 1
+    max_replicas = 1
+
+    container {
+      cpu    = 0.5
+      image  = "rabbitmq:4.4.1"
+      memory = "1Gi"
+      name   = "rabbitmq"
+
+      command = ["/bin/sh", "-c",
+        "rabbitmq-plugins enable --offline rabbitmq_stomp rabbitmq_management && exec rabbitmq-server"]
+
+      env {
+        name = "RABBITMQ_DEFAULT_USER"
+        value = var.rabbitmq_username
+      }
+
+      env {
+        name = "RABBITMQ_DEFAULT_PASS"
+        secret_name = "rabbitmq-password"
+      }
+
+      env {
+        name = "RABBITMQ_DEFAULT_VHOST"
+        value = "/"
+      }
+
+      liveness_probe {
+        port      = 61613
+        transport = "TCP"
+      }
+    }
+  }
+
+  ingress {
+    target_port = 61613
+    external_enabled = false
+    transport = "tcp"
+
+    traffic_weight {
+      percentage = 100
+      latest_revision = true
+    }
+  }
+
+
 }

@@ -27,6 +27,12 @@ spring:
     compose:
       lifecycle-management: start_and_stop
 lmee:
+  stomp:
+    relay:
+      host: localhost
+      port: 61613
+      login: lmee
+      passcode: lmee
   cors:
     allowed-origin-patterns: http://localhost:*,http://127.0.0.1:*
 

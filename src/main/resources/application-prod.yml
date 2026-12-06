@@ -24,6 +24,12 @@ spring:
           endpoint: https://${AZURE_STORAGE_ACCOUNT_NAME}.blob.core.windows.net
 
 lmee:
+  stomp:
+    relay:
+      host: ${LMEE_RABBITMQ_HOST}
+      port: ${LMEE_RABBITMQ_STOMP_PORT:61613}
+      login: ${LMEE_RABBITMQ_USER}
+      passcode: ${LMEE_RABBITMQ_PASSWORD}
   cors:
     allowed-origin-patterns: https://zealous-dune-00b527710.5.azurestaticapps.net
 

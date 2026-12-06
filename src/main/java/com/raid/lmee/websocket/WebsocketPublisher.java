@@ -14,7 +14,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class WebsocketPublisher {
 
-    private static final String MATCH_TOPIC_PREFIX = "/topic/matches/";
+    private static final String MATCH_TOPIC_PREFIX = "/topic/matches.";
 
     private final SimpMessagingTemplate messagingTemplate;
 

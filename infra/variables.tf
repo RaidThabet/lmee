@@ -37,3 +37,15 @@ variable "keycloak_admin_password" {
   type        = string
   sensitive   = true
 }
+
+variable "rabbitmq_username" {
+  description = "Username for RabbitMQ"
+  type = string
+  default = "lmee"
+}
+
+variable "rabbitmq_password" {
+  description = "Password for RabbitMQ"
+  type = string
+  sensitive = true
+}
