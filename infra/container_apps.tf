@@ -299,6 +299,7 @@ resource "azurerm_container_app" "rabbitmq" {
 
   ingress {
     target_port = 61613
+    exposed_port = 61613
     external_enabled = false
     transport = "tcp"
 
