@@ -41,7 +41,8 @@ jobs:
           -var "lmee_db_username=${{ secrets.TF_VAR_LMEE_DB_USERNAME }}" \
           -var "lmee_db_password=${{ secrets.TF_VAR_LMEE_DB_PASSWORD }}" \
           -var "keycloak_admin_username=${{ secrets.TF_VAR_KEYCLOAK_ADMIN_USERNAME }}" \
-          -var "keycloak_admin_password=${{ secrets.TF_VAR_KEYCLOAK_ADMIN_PASSWORD }}"
+          -var "keycloak_admin_password=${{ secrets.TF_VAR_KEYCLOAK_ADMIN_PASSWORD }}" \
+          -var "rabbitmq_password=${{ secrets.TF_VAR_RABBITMQ_PASSWORD }}"
 
       - name: Apply
         run: terraform apply -auto-approve tfplan
