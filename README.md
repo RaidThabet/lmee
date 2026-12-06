@@ -331,8 +331,4 @@ requests/               The example HTTP requests
 
 ## TODO
 
-- [ ] Add club crest image upload.
-- [ ] The broker keeps the subscriptions in memory. With more than one replica, a client does not get
-  the events of the other replicas. An external broker can correct this.
-- [ ] The tables for the favourite clubs exist, but there is no endpoint for them.
 - [ ] There are no automated tests.
